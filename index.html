@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alarms & Clock | Fluent Design</title>
+  <meta name="description" content="A premium, feature-rich Windows 11 style Alarm and Clock application featuring responsive glassmorphic UI, audio synthesis, stopwatches, world clocks, and timers.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Google Material Symbols (Outlined) for clean Windows Fluent Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  
+  <!-- Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Dynamic Accent Color Style Root (loaded/manipulated via JS) -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="material-symbols-outlined app-logo-icon">alarm</span>
+        <h1 class="app-title">Alarms & Clock</h1>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="alarms" id="nav-alarms">
+          <span class="material-symbols-outlined">alarm</span>
+          <span class="nav-label">Alarms</span>
+        </button>
+        <button class="nav-item" data-tab="world-clock" id="nav-world-clock">
+          <span class="material-symbols-outlined">language</span>
+          <span class="nav-label">World Clock</span>
+        </button>
+        <button class="nav-item" data-tab="timer" id="nav-timer">
+          <span class="material-symbols-outlined">hourglass_empty</span>
+          <span class="nav-label">Timer</span>
+        </button>
+        <button class="nav-item" data-tab="stopwatch" id="nav-stopwatch">
+          <span class="material-symbols-outlined">timer</span>
+          <span class="nav-label">Stopwatch</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button class="nav-item" data-tab="settings" id="nav-settings">
+          <span class="material-symbols-outlined">settings</span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Navigation Bar -->
+    <header class="mobile-header">
+      <span class="material-symbols-outlined">alarm</span>
+      <h1 class="mobile-title">Alarms & Clock</h1>
+      <button class="mobile-menu-btn" id="mobile-menu-btn">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      
+      <!-- ================= ALARMS VIEW ================= -->
+      <section class="tab-view active" id="view-alarms">
+        <div class="view-header">
+          <div class="view-header-text">
+            <h2>Alarms</h2>
+            <p class="subtitle">Set alarms, snooze, and repeat schedules</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-alarm">
+            <span class="material-symbols-outlined">add</span> Add an Alarm
+          </button>
+        </div>
+        
+        <div class="alarm-list-container">
+          <div class="empty-state" id="alarm-empty-state">
+            <span class="material-symbols-outlined empty-state-icon">alarm_off</span>
+            <h3>No alarms scheduled</h3>
+            <p>Tap the 'Add an Alarm' button above to create your first alarm.</p>
+          </div>
+          <div class="alarms-grid" id="alarms-grid">
+            <!-- Dynamic Alarm Cards Will Insert Here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WORLD CLOCK VIEW ================= -->
+      <section class="tab-view" id="view-world-clock">
+        <div class="view-header">
+          <div class="view-header-text">
+            <h2>World Clock</h2>
+            <p class="subtitle">Compare times across cities around the globe</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-city">
+            <span class="material-symbols-outlined">add</span> Add a City
+          </button>
+        </div>
+
+        <div class="local-clock-card card">
+          <div class="local-clock-info">
+            <span class="tag">Local Time</span>
+            <h3 id="local-date">Friday, May 29, 2026</h3>
+            <div class="local-time-display" id="local-time">16:56:07</div>
+          </div>
+          <div class="local-clock-accent-bg"></div>
+        </div>
+
+        <div class="world-clock-container">
+          <div class="world-clock-grid" id="world-clock-grid">
+            <!-- Dynamic World Clock Cards will be rendered here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TIMER VIEW ================= -->
+      <section class="tab-view" id="view-timer">
+        <div class="view-header">
+          <div class="view-header-text">
+            <h2>Timer</h2>
+            <p class="subtitle">Set a countdown timer with customizable presets</p>
+          </div>
+        </div>
+
+        <div class="timer-layout">
+          <!-- Left side: Countdown Ring & Visuals -->
+          <div class="timer-display-panel card">
+            <div class="progress-ring-container">
+              <svg class="progress-ring" width="300" height="300">
+                <circle class="progress-ring-circle-bg" stroke="rgba(255, 255, 255, 0.05)" stroke-width="8" fill="transparent" r="135" cx="150" cy="150" />
+                <circle class="progress-ring-circle" id="timer-progress-ring" stroke="var(--accent-color)" stroke-width="8" fill="transparent" r="135" cx="150" cy="150" />
+              </svg>
+              <div class="timer-numeric-display" id="timer-display">00:00:00</div>
+            </div>
+            
+            <!-- Setup Controls (Visible when paused/stopped) -->
+            <div class="timer-setup-controls" id="timer-setup">
+              <div class="time-spinner-group">
+                <div class="time-spinner-col">
+                  <label>Hours</label>
+                  <input type="number" id="timer-hours" min="0" max="99" value="0" placeholder="00">
+                </div>
+                <div class="time-spinner-colon">:</div>
+                <div class="time-spinner-col">
+                  <label>Minutes</label>
+                  <input type="number" id="timer-minutes" min="0" max="59" value="5" placeholder="00">
+                </div>
+                <div class="time-spinner-colon">:</div>
+                <div class="time-spinner-col">
+                  <label>Seconds</label>
+                  <input type="number" id="timer-seconds" min="0" max="59" value="0" placeholder="00">
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="timer-actions">
+              <button class="btn btn-round" id="btn-timer-reset" disabled>
+                <span class="material-symbols-outlined">restart_alt</span>
+              </button>
+              <button class="btn btn-round btn-primary btn-large" id="btn-timer-play">
+                <span class="material-symbols-outlined" id="timer-play-icon">play_arrow</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right side: Quick Presets -->
+          <div class="timer-presets-panel">
+            <h3>Quick Presets</h3>
+            <div class="presets-grid">
+              <button class="preset-card card" data-seconds="60">
+                <span class="preset-time">1m</span>
+                <span class="preset-label">Tea Brewing</span>
+              </button>
+              <button class="preset-card card" data-seconds="300">
+                <span class="preset-time">5m</span>
+                <span class="preset-label">Noodle Boil</span>
+              </button>
+              <button class="preset-card card" data-seconds="600">
+                <span class="preset-time">10m</span>
+                <span class="preset-label">Quick Nap</span>
+              </button>
+              <button class="preset-card card" data-seconds="900">
+                <span class="preset-time">15m</span>
+                <span class="preset-label">Short Break</span>
+              </button>
+              <button class="preset-card card" data-seconds="1800">
+                <span class="preset-time">30m</span>
+                <span class="preset-label">Pomodoro Focus</span>
+              </button>
+              <button class="preset-card card" data-seconds="3600">
+                <span class="preset-time">1h</span>
+                <span class="preset-label">Lawn Water</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STOPWATCH VIEW ================= -->
+      <section class="tab-view" id="view-stopwatch">
+        <div class="view-header">
+          <div class="view-header-text">
+            <h2>Stopwatch</h2>
+            <p class="subtitle">Precise stopwatch with lap tracking and split metrics</p>
+          </div>
+        </div>
+
+        <div class="stopwatch-container">
+          <div class="stopwatch-display-panel card">
+            <div class="stopwatch-digits" id="stopwatch-display">
+              00:<span class="stopwatch-secs">00</span><span class="stopwatch-ms">.00</span>
+            </div>
+            
+            <div class="stopwatch-actions">
+              <button class="btn btn-round" id="btn-stopwatch-lap" disabled>
+                <span class="material-symbols-outlined">flag</span>
+              </button>
+              <button class="btn btn-round btn-primary btn-large" id="btn-stopwatch-play">
+                <span class="material-symbols-outlined" id="stopwatch-play-icon">play_arrow</span>
+              </button>
+              <button class="btn btn-round" id="btn-stopwatch-reset" disabled>
+                <span class="material-symbols-outlined">restart_alt</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stopwatch-laps-panel card">
+            <div class="laps-header">
+              <h3>Laps</h3>
+              <button class="btn-text" id="btn-clear-laps" disabled>Clear All</button>
+            </div>
+            <div class="laps-table-container">
+              <table class="laps-table">
+                <thead>
+                  <tr>
+                    <th>Lap</th>
+                    <th>Split Time</th>
+                    <th>Lap Time</th>
+                    <th>Variance</th>
+                  </tr>
+                </thead>
+                <tbody id="laps-list">
+                  <tr class="empty-row">
+                    <td colspan="4">Record laps by clicking the flag button while the stopwatch runs</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS VIEW ================= -->
+      <section class="tab-view" id="view-settings">
+        <div class="view-header">
+          <div class="view-header-text">
+            <h2>Settings</h2>
+            <p class="subtitle">Personalize your application layout and behaviors</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Theme Settings Card -->
+          <div class="settings-group card">
+            <h3><span class="material-symbols-outlined icon-inline">palette</span> App Theme</h3>
+            <p class="settings-desc">Select your preferred application display mode</p>
+            
+            <div class="theme-picker-group">
+              <label class="theme-option">
+                <input type="radio" name="app-theme" value="dark" checked>
+                <span class="theme-radio-custom">
+                  <span class="material-symbols-outlined">dark_mode</span>
+                  Dark Mode
+                </span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="app-theme" value="light">
+                <span class="theme-radio-custom">
+                  <span class="material-symbols-outlined">light_mode</span>
+                  Light Mode
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Accent Settings Card -->
+          <div class="settings-group card">
+            <h3><span class="material-symbols-outlined icon-inline">colorize</span> Accent Color</h3>
+            <p class="settings-desc">Choose your dynamic application highlights color</p>
+            
+            <div class="accent-picker-grid" id="accent-picker">
+              <button class="accent-circle active" data-color="#0078d4" style="background-color: #0078d4;" title="Windows Blue"></button>
+              <button class="accent-circle" data-color="#107c41" style="background-color: #107c41;" title="Excel Green"></button>
+              <button class="accent-circle" data-color="#d83b01" style="background-color: #d83b01;" title="Office Orange"></button>
+              <button class="accent-circle" data-color="#8660a9" style="background-color: #8660a9;" title="OneNote Purple"></button>
+              <button class="accent-circle" data-color="#008272" style="background-color: #008272;" title="Teal Green"></button>
+              <button class="accent-circle" data-color="#e3008c" style="background-color: #e3008c;" title="Hot Pink"></button>
+              <button class="accent-circle" data-color="#ffb900" style="background-color: #ffb900;" title="Gold Yellow"></button>
+              <button class="accent-circle" data-color="#00bcf2" style="background-color: #00bcf2;" title="Sky Blue"></button>
+            </div>
+          </div>
+
+          <!-- Sound Synthesizer Config -->
+          <div class="settings-group card">
+            <h3><span class="material-symbols-outlined icon-inline">volume_up</span> Sound & Synthesizer</h3>
+            <p class="settings-desc">Manage the sound generated for your alarm triggers</p>
+            
+            <div class="setting-row">
+              <div class="setting-row-text">
+                <span class="setting-label">Audio Synth Audio</span>
+                <span class="setting-sublabel">Uses direct Web Audio synthesizer for bulletproof playback without file downloads</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-synth-enabled" checked disabled>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row-text">
+                <span class="setting-label">Default Alarm Tone</span>
+              </div>
+              <select class="select-dropdown" id="setting-default-tone">
+                <option value="classic">🔔 Classic Chime (Resonant Bells)</option>
+                <option value="digital">📟 Digital Beep (Clean Pulse)</option>
+                <option value="melody">🎵 Ambient Melody (Calming Arpeggios)</option>
+                <option value="alert">🚨 Urgent Alert (Frequency Sweep)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- App Metadata Info -->
+          <div class="settings-group card">
+            <h3><span class="material-symbols-outlined icon-inline">info</span> About Application</h3>
+            <p class="settings-desc">Information and design patterns for this build</p>
+            <div class="about-info-list">
+              <div class="info-item">
+                <span class="info-label">Version</span>
+                <span class="info-value">1.1.0 (Fluent Build)</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">UI Design</span>
+                <span class="info-value">Fluent Design System (Sun Valley)</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Audio Tech</span>
+                <span class="info-value">Native Web Audio API Synth</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Data Cache</span>
+                <span class="info-value">HTML5 LocalStorage Persistence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= ADD ALARM MODAL ================= -->
+    <div class="modal-overlay" id="modal-alarm">
+      <div class="modal card">
+        <div class="modal-header">
+          <h3 id="modal-alarm-title">Add New Alarm</h3>
+          <button class="btn-close" id="btn-close-alarm-modal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="form-alarm" onsubmit="return false;">
+            
+            <!-- Time Picker Group (Scroll wheel style or numerical style) -->
+            <div class="modal-form-group">
+              <label>Time</label>
+              <div class="modal-time-picker">
+                <div class="time-picker-col">
+                  <select id="alarm-picker-hours">
+                    <option value="12">12</option>
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
+                    <option value="05">05</option>
+                    <option value="06">06</option>
+                    <option value="07">07</option>
+                    <option value="08">08</option>
+                    <option value="09">09</option>
+                    <option value="10">10</option>
+                    <option value="11" selected>11</option>
+                  </select>
+                  <span>Hours</span>
+                </div>
+                <div class="time-picker-colon">:</div>
+                <div class="time-picker-col">
+                  <select id="alarm-picker-minutes">
+                    <!-- Javascript will inject 00-59 -->
+                  </select>
+                  <span>Minutes</span>
+                </div>
+                <div class="time-picker-col">
+                  <select id="alarm-picker-period">
+                    <option value="AM">AM</option>
+                    <option value="PM" selected>PM</option>
+                  </select>
+                  <span>Period</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alarm Name -->
+            <div class="modal-form-group">
+              <label for="alarm-input-name">Alarm Name</label>
+              <input type="text" id="alarm-input-name" placeholder="Alarm" maxlength="30" class="input-text">
+            </div>
+
+            <!-- Repeats (Day Selection Chips) -->
+            <div class="modal-form-group">
+              <label>Repeat Days</label>
+              <div class="day-picker-chips">
+                <button type="button" class="day-chip" data-day="0">S</button>
+                <button type="button" class="day-chip" data-day="1">M</button>
+                <button type="button" class="day-chip" data-day="2">T</button>
+                <button type="button" class="day-chip" data-day="3">W</button>
+                <button type="button" class="day-chip" data-day="4">T</button>
+                <button type="button" class="day-chip" data-day="5">F</button>
+                <button type="button" class="day-chip" data-day="6">S</button>
+              </div>
+              <p class="form-help-text" id="alarm-repeat-summary">Once</p>
+            </div>
+
+            <!-- Sound selection -->
+            <div class="modal-form-group-row">
+              <div class="modal-form-group">
+                <label for="alarm-select-sound">Sound</label>
+                <select id="alarm-select-sound" class="select-dropdown">
+                  <option value="classic">🔔 Classic Chime</option>
+                  <option value="digital">📟 Digital Beep</option>
+                  <option value="melody">🎵 Ambient Melody</option>
+                  <option value="alert">🚨 Urgent Alert</option>
+                </select>
+              </div>
+
+              <!-- Snooze select -->
+              <div class="modal-form-group">
+                <label for="alarm-select-snooze">Snooze Duration</label>
+                <select id="alarm-select-snooze" class="select-dropdown">
+                  <option value="5">5 Minutes</option>
+                  <option value="10" selected>10 Minutes</option>
+                  <option value="15">15 Minutes</option>
+                  <option value="30">30 Minutes</option>
+                </select>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-text" id="btn-cancel-alarm">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-alarm">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ADD CITY MODAL ================= -->
+    <div class="modal-overlay" id="modal-city">
+      <div class="modal card">
+        <div class="modal-header">
+          <h3>Add World City Time</h3>
+          <button class="btn-close" id="btn-close-city-modal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-form-group">
+            <label for="city-search-input">Search / Select a City</label>
+            <select id="city-select" class="select-dropdown">
+              <option value="Asia/Seoul">Seoul, South Korea (UTC+09:00)</option>
+              <option value="Asia/Tokyo">Tokyo, Japan (UTC+09:00)</option>
+              <option value="Asia/Singapore">Singapore (UTC+08:00)</option>
+              <option value="Europe/London">London, United Kingdom (UTC+01:00 / BST)</option>
+              <option value="Europe/Paris">Paris, France (UTC+02:00)</option>
+              <option value="America/New_York">New York, USA (UTC-04:00 / EDT)</option>
+              <option value="America/Los_Angeles">Los Angeles, USA (UTC-07:00 / PDT)</option>
+              <option value="Australia/Sydney">Sydney, Australia (UTC+10:00)</option>
+              <option value="America/Sao_Paulo">São Paulo, Brazil (UTC-03:00)</option>
+              <option value="Asia/Dubai">Dubai, UAE (UTC+04:00)</option>
+              <option value="Africa/Cairo">Cairo, Egypt (UTC+03:00)</option>
+              <option value="Asia/Kolkata">Kolkata, India (UTC+05:30)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-text" id="btn-cancel-city">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-city">Add City</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SCREEN RINGING OVERLAY ================= -->
+    <div class="ringing-overlay" id="ringing-overlay">
+      <div class="ringing-glass-card">
+        <div class="ringing-glow-ring"></div>
+        
+        <div class="ringing-icon-container">
+          <span class="material-symbols-outlined ringing-bell-icon">notifications_active</span>
+        </div>
+        
+        <div class="ringing-time-display" id="ringing-current-time">07:30 AM</div>
+        <h2 class="ringing-title" id="ringing-alarm-name">Morning Wakeup Alarm</h2>
+        
+        <div class="ringing-details">
+          <span class="material-symbols-outlined inline-icon">volume_up</span> 
+          <span id="ringing-alarm-sound">Classic Chime</span>
+        </div>
+
+        <div class="ringing-actions">
+          <button class="btn btn-snooze" id="btn-ring-snooze">
+            <span class="material-symbols-outlined">snooze</span> Snooze (<span id="btn-ring-snooze-time">10m</span>)
+          </button>
+          <button class="btn btn-dismiss" id="btn-ring-dismiss">
+            <span class="material-symbols-outlined">alarm_off</span> Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
